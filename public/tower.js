@@ -10,7 +10,7 @@ const TILE = 16;
 const PANEL = { x: 7, y: 4 };
 const STRIKE_MS = 400;
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-const edge = '#141a2b', wall = '#3b4560', wallLit = '#4d5a7c', stone = '#8a93ad', gold = '#d9b25f';
+const edge = '#120d1f', wall = '#3a2b4a', wallLit = '#53406c', stone = '#8d7aa8', gold = '#d9b25f';
 
 function box(c, color, x, y, w, h) { c.fillStyle = color; c.fillRect(x, y, w, h); }
 function poly(c, color, points) {
@@ -31,13 +31,13 @@ function floorWalls(c, p) {
     box(c, wall, x, y, 29, 8); box(c, wallLit, x + 1, y, 27, 1);
   }
   for (let y = 63; y < 160; y += 9) for (let x = -16 + (Math.floor(y / 9) % 2) * 12; x < 240; x += 24) {
-    box(c, y < 110 ? '#454f6c' : '#3a435e', x, y, 23, 8); box(c, '#586588', x + 1, y, 21, 1);
+    box(c, y < 110 ? '#46345c' : '#392a4c', x, y, 23, 8); box(c, '#6a5388', x + 1, y, 21, 1);
   }
   box(c, edge, 2, 61, 236, 4); box(c, stone, 3, 61, 234, 1);
   for (const x of [0, 231]) box(c, edge, x, 60, 9, 95);
   // Lantai batu dengan garis tengah menuju panel.
-  for (let x = 22; x < 218; x += 14) box(c, '#59627f', x, 104, 6, 1);
-  for (let x = 26; x < 214; x += 28) box(c, '#4b5470', x, 124, 22, 1);
+  for (let x = 22; x < 218; x += 14) box(c, '#5a4676', x, 104, 6, 1);
+  for (let x = 26; x < 214; x += 28) box(c, '#46365e', x, 124, 22, 1);
   box(c, p.dark, 104, 66, 2, 30); box(c, p.dim, 105, 66, 1, 30);
   for (const x of [3, 225]) { box(c, p.dim, x, 145, 12, 10); box(c, p.ink, x + 4, 148, 4, 2); }
 }
@@ -45,7 +45,7 @@ function floorWalls(c, p) {
 function passage(c, side, p, open) {
   const x = side === 'left' ? 5 : 209;
   box(c, edge, x, 78, 26, 39); box(c, stone, x + 1, 79, 24, 37);
-  box(c, '#242c42', x + 3, 82, 20, 29);
+  box(c, '#1c1430', x + 3, 82, 20, 29);
   if (open) for (let i = 0; i < 5; i++) box(c, '#9c9688', x + 4, 90 + i * 4, 18, 1);
   else for (let i = 0; i < 4; i++) { box(c, gold, x + 3, 83 + i * 6, 20, 5); box(c, '#6b5320', x + 3, 87 + i * 6, 20, 1); }
   box(c, open ? p.ink : '#db8378', x + 9, 79, 8, 2);
@@ -54,9 +54,9 @@ function passage(c, side, p, open) {
 // Lantai 1: altar dan tiga kristal. Sebelum terverifikasi kristal saling miring; sesudahnya tegak lurus.
 function altar(c, p, done, tick) {
   const base = [[62, 70], [112, 56], [162, 70]];
-  box(c, edge, 44, 58, 136, 20); box(c, '#6b7590', 46, 59, 132, 3);
+  box(c, edge, 44, 58, 136, 20); box(c, '#74609a', 46, 59, 132, 3);
   for (const [x, y] of base) {
-    box(c, edge, x - 14, y - 2, 28, 12); box(c, '#59627f', x - 12, y - 1, 24, 9); box(c, '#727d9c', x - 12, y - 1, 24, 1);
+    box(c, edge, x - 14, y - 2, 28, 12); box(c, '#5a4676', x - 12, y - 1, 24, 9); box(c, '#7a64a0', x - 12, y - 1, 24, 1);
   }
   const pulse = Math.floor(tick / 3) % 2;
   if (done) {
@@ -88,12 +88,12 @@ function tracer(c, color, from, to) {
 
 // Sumbu y di kanvas mengarah ke bawah, kebalikan dari sumbu y pada vektor.
 function mirrors(c, p, beam, tick) {
-  box(c, edge, 34, 56, 14, 30); box(c, '#59627f', 37, 60, 8, 22);
+  box(c, edge, 34, 56, 14, 30); box(c, '#5a4676', 37, 60, 8, 22);
   box(c, beam ? p.ink : '#6d5a3a', 39, 62, 4, 18);
   poly(c, edge, [[104, 25], [132, 53], [126, 59], [98, 31]]);
   poly(c, '#b9c6e6', [[106, 29], [128, 51], [125, 54], [103, 32]]);
   box(c, gold, 100, 56, 8, 3);
-  box(c, edge, 174, 42, 16, 16); box(c, '#59627f', 176, 44, 12, 12);
+  box(c, edge, 174, 42, 16, 16); box(c, '#5a4676', 176, 44, 12, 12);
   box(c, beam ? p.ink : '#3a3f55', 179, 47, 6, 6);
   if (beam) {
     const mirror = [122, 50];
@@ -108,7 +108,7 @@ function mirrors(c, p, beam, tick) {
 function guardian(c, p, hp) {
   const x = 118;
   if (hp === 0) {
-    box(c, '#242c42', 96, 65, 44, 10); box(c, p.dim, 100, 63, 36, 3);
+    box(c, '#1c1430', 96, 65, 44, 10); box(c, p.dim, 100, 63, 36, 3);
     return;
   }
   poly(c, edge, [[x - 34, 30], [x - 12, 16], [x + 12, 16], [x + 34, 30], [x + 34, 64], [x, 75], [x - 34, 64]]);

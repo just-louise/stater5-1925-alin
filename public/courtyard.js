@@ -10,13 +10,13 @@ const STAIRS = { x: 24, y: 16 };
 const TOWER_DOOR = { x: 23, y: 13 };
 const SIGNPOST = { x: 21, y: 14, type: 'signpost' };
 
-export const encounterNames = Object.freeze(['Trainer', 'Slime Lumut', 'Slime Embun', 'Slime Senja']);
+export const encounterNames = Object.freeze(['Aegis', 'Ferrum', 'Tempest', 'Brontos']);
 
 const encounters = [
-  { x: 26, y: 14, sprite: 'trainer' },
-  { x: 11, y: 11, sprite: 'moss-monster' },
-  { x: 38, y: 18, sprite: 'moss-monster', filter: 'hue-rotate(95deg)' },
-  { x: 10, y: 24, sprite: 'moss-monster', filter: 'hue-rotate(295deg)' },
+  { x: 26, y: 14, sprite: 'aegis' },
+  { x: 11, y: 11, sprite: 'ferrum' },
+  { x: 38, y: 18, sprite: 'tempest' },
+  { x: 10, y: 24, sprite: 'brontos' },
 ];
 
 const terrain = Array.from({ length: ROWS }, () => Array(COLUMNS).fill('lawn'));
@@ -109,9 +109,9 @@ function canEnter(x, y) {
     !encounters.some(npc => npc.x === x && npc.y === y);
 }
 
-const grassColors = ['#7fb05b', '#82b35e', '#83b45f', '#7eaf59'];
-const pathColors = ['#d9b880', '#dcbc85', '#d5b37a', '#d9b880'];
-const stoneColors = ['#a2aea9', '#a7b4ae', '#9eaca6', '#acb8b1'];
+const grassColors = ['#4b4a57', '#4f4e5c', '#504f5d', '#484755'];
+const pathColors = ['#7b4a3c', '#80503f', '#774536', '#7b4a3c'];
+const stoneColors = ['#5d5870', '#625d76', '#595470', '#675f7c'];
 
 function rect(ctx, color, x, y, w, h) {
   ctx.fillStyle = color;
@@ -139,44 +139,46 @@ function drawGround(ctx, tx, ty, time) {
     rect(ctx, '#e2bf7b', x + 6, y, 4, 3);
     rect(ctx, '#e2bf7b', x + 5, y + 9, 1, 1); rect(ctx, '#e2bf7b', x + 10, y + 9, 1, 1);
   } else if (tx === STAIRS.x && ty === STAIRS.y) {
-    // Cool stone steps descend between brass-capped rails into the dark opening.
-    rect(ctx, '#43565b', x, y, 16, 16);
-    rect(ctx, '#222c39', x + 2, y + 1, 12, 13);
+    // Pintu bunker bawah tanah: bingkai baja, tangga bercahaya oranye, dan lampu penanda.
+    const glow = Math.floor(time / 400) % 2;
+    rect(ctx, '#1c1830', x, y, 16, 16);
+    rect(ctx, '#5a4676', x, y, 16, 2); rect(ctx, '#8a7fc0', x, y, 16, 1);
+    rect(ctx, '#0d0916', x + 2, y + 2, 12, 13);
     for (let step = 0; step < 4; step++) {
       const inset = 4 - Math.floor(step / 2);
-      rect(ctx, ['#495460', '#65757a', '#8b9a98', '#c2c7af'][step],
-        x + inset, y + 3 + step * 3, 16 - inset * 2, 2);
+      rect(ctx, ['#3a3358', '#55497a', '#7a6ca8', '#a99bd6'][step], x + inset, y + 4 + step * 3, 16 - inset * 2, 2);
+      rect(ctx, glow ? '#ff9a3d' : '#ffd9a0', x + inset, y + 6 + step * 3, 16 - inset * 2, 1);
     }
     for (const side of [0, 14]) {
-      rect(ctx, '#6d6258', x + side, y + 1, 2, 14);
-      rect(ctx, '#e2bf7b', x + side, y + 1, 2, 2);
+      rect(ctx, '#2a2540', x + side, y + 2, 2, 14);
+      rect(ctx, glow ? '#ffd9a0' : '#ff9a3d', x + side, y + 3, 2, 2);
     }
     return;
   }
 
   if (kind === 'water') {
-    rect(ctx, '#459ea7', x, y, 16, 16);
+    rect(ctx, '#c2441c', x, y, 16, 16);
     if (at(tx, ty - 1) !== 'water') {
-      rect(ctx, '#466c52', x, y, 16, 2);
-      rect(ctx, '#6bc5b2', x, y + 2, 16, 2);
+      rect(ctx, '#5a1f14', x, y, 16, 2);
+      rect(ctx, '#f08a2c', x, y + 2, 16, 2);
     }
     if (at(tx, ty + 1) !== 'water') {
-      rect(ctx, '#6bc5b2', x, y + 11, 16, 3);
-      rect(ctx, '#567b54', x, y + 14, 16, 2);
+      rect(ctx, '#f08a2c', x, y + 11, 16, 3);
+      rect(ctx, '#6e2a18', x, y + 14, 16, 2);
     }
     if (at(tx - 1, ty) !== 'water') {
-      rect(ctx, '#567b54', x, y, 2, 16);
-      rect(ctx, '#6bc5b2', x + 2, y + 2, 2, 12);
+      rect(ctx, '#6e2a18', x, y, 2, 16);
+      rect(ctx, '#f08a2c', x + 2, y + 2, 2, 12);
     }
     if (at(tx + 1, ty) !== 'water') {
-      rect(ctx, '#567b54', x + 14, y, 2, 16);
-      rect(ctx, '#6bc5b2', x + 12, y + 2, 2, 12);
+      rect(ctx, '#6e2a18', x + 14, y, 2, 16);
+      rect(ctx, '#f08a2c', x + 12, y + 2, 2, 12);
     }
     const phase = Math.floor(time / 230) + variant;
     const waveX = x + 4 + (phase % 4);
     const waveY = y + 5 + ((seed >>> 8) % 5);
-    rect(ctx, '#3e8997', x + 5, y + 11, 6, 1);
-    if (variant !== 0) rect(ctx, '#7bc5c3', waveX, waveY, phase % 2 ? 4 : 3, 1);
+    rect(ctx, '#9c2f14', x + 5, y + 11, 6, 1);
+    if (variant !== 0) rect(ctx, '#ffc65a', waveX, waveY, phase % 2 ? 4 : 3, 1);
     if (seed % 13 === 0) {
       rect(ctx, '#397c65', x + 6, y + 5, 5, 4);
       rect(ctx, '#85ae67', x + 7, y + 5, 3, 2);
@@ -188,24 +190,24 @@ function drawGround(ctx, tx, ty, time) {
   if (kind === 'path') {
     rect(ctx, pathColors[variant], x, y, 16, 16);
     const hasPaving = (col, row) => ['path', 'stone', 'tower'].includes(at(col, row));
-    if (!hasPaving(tx, ty - 1)) rect(ctx, '#ebca90', x, y, 16, 2);
-    if (!hasPaving(tx, ty + 1)) rect(ctx, '#b79462', x, y + 14, 16, 2);
-    if (!hasPaving(tx - 1, ty)) rect(ctx, '#edcc93', x, y, 2, 16);
-    if (!hasPaving(tx + 1, ty)) rect(ctx, '#c5a270', x + 14, y, 2, 16);
-    rect(ctx, variant % 2 ? '#be9c6b' : '#f1d6a1', fleckX, fleckY, 2, 1);
+    if (!hasPaving(tx, ty - 1)) rect(ctx, '#a2604a', x, y, 16, 2);
+    if (!hasPaving(tx, ty + 1)) rect(ctx, '#5a3329', x, y + 14, 16, 2);
+    if (!hasPaving(tx - 1, ty)) rect(ctx, '#a8654e', x, y, 2, 16);
+    if (!hasPaving(tx + 1, ty)) rect(ctx, '#633829', x + 14, y, 2, 16);
+    rect(ctx, variant % 2 ? '#5f372b' : '#9a5a45', fleckX, fleckY, 2, 1);
     return;
   }
 
   if (kind === 'stone' || kind === 'tower') {
-    rect(ctx, '#758b83', x, y, 16, 16);
+    rect(ctx, '#463f5a', x, y, 16, 16);
     const isPlaza = (col, row) => ['stone', 'tower'].includes(at(col, row));
-    if (!isPlaza(tx, ty - 1)) rect(ctx, '#d5d4aa', x, y, 16, 2);
-    if (!isPlaza(tx, ty + 1)) rect(ctx, '#516d60', x, y + 14, 16, 2);
-    if (!isPlaza(tx - 1, ty)) rect(ctx, '#c6caa5', x, y, 2, 16);
-    if (!isPlaza(tx + 1, ty)) rect(ctx, '#596f63', x + 14, y, 2, 16);
+    if (!isPlaza(tx, ty - 1)) rect(ctx, '#8a7fa8', x, y, 16, 2);
+    if (!isPlaza(tx, ty + 1)) rect(ctx, '#2d2840', x, y + 14, 16, 2);
+    if (!isPlaza(tx - 1, ty)) rect(ctx, '#7d729a', x, y, 2, 16);
+    if (!isPlaza(tx + 1, ty)) rect(ctx, '#332d48', x + 14, y, 2, 16);
     rect(ctx, stoneColors[variant], x + 2, y + 2, 12, 12);
-    rect(ctx, '#c3cdc0', x + 2, y + 2, 12, 1);
-    rect(ctx, '#899d92', x + 3, y + 13, 11, 1);
+    rect(ctx, '#8f86ad', x + 2, y + 2, 12, 1);
+    rect(ctx, '#3b3550', x + 3, y + 13, 11, 1);
     if (ty === 16 && (tx === 23 || tx === 24)) {
       rect(ctx, '#d3c7a0', x + (tx === 23 ? 10 : 2), y + 4, 4, 8);
     }
@@ -213,15 +215,15 @@ function drawGround(ctx, tx, ty, time) {
   }
 
   const dense = kind === 'tall';
-  rect(ctx, dense ? '#75a858' : grassColors[variant], x, y, 16, 16);
+  rect(ctx, dense ? '#3f3e4c' : grassColors[variant], x, y, 16, 16);
   if (dense || variant > 0) {
     const sway = (Math.floor(time / 200) + variant) % 4 === 0 ? 1 : 0;
-    rect(ctx, '#619c51', fleckX, fleckY, 3, 3);
-    rect(ctx, '#a0c775', fleckX + (dense ? sway : 0), fleckY - 1, 1, 2);
+    rect(ctx, '#34333f', fleckX, fleckY, 3, 3);
+    rect(ctx, '#7a4a5c', fleckX + (dense ? sway : 0), fleckY - 1, 1, 2);
     if (dense) {
-      rect(ctx, '#579250', x + 3, y + 12, 5, 2);
-      rect(ctx, '#a6cc77', x + 3 + sway, y + 9, 1, 3);
-      rect(ctx, '#91be69', x + 6 + sway, y + 10, 1, 2);
+      rect(ctx, '#2e2d3a', x + 3, y + 12, 5, 2);
+      rect(ctx, '#8a4f63', x + 3 + sway, y + 9, 1, 3);
+      rect(ctx, '#6e4254', x + 6 + sway, y + 10, 1, 2);
     }
   }
   if (kind === 'flowers' && variant !== 0) {
@@ -234,66 +236,72 @@ function drawGround(ctx, tx, ty, time) {
 }
 
 function drawTree(ctx, x, y, lighter) {
-  rect(ctx, '#64904f', x - 3, y + 9, 22, 5);
-  rect(ctx, '#575043', x + 5, y + 2, 6, 11);
-  rect(ctx, '#9a7951', x + 6, y + 5, 2, 7);
-  rect(ctx, '#315c47', x - 1, y - 8, 18, 14);
-  rect(ctx, '#315c47', x + 3, y - 13, 10, 21);
-  rect(ctx, '#315c47', x - 4, y - 3, 24, 7);
-  rect(ctx, '#3a7752', x - 3, y - 4, 22, 7);
-  rect(ctx, '#3a7752', x + 1, y - 10, 15, 15);
-  rect(ctx, '#3a7752', x + 5, y - 12, 7, 15);
-  const leaves = lighter ? '#65a15a' : '#548f55';
+  rect(ctx, '#34333f', x - 3, y + 9, 22, 5);
+  rect(ctx, '#2a222c', x + 5, y + 2, 6, 11);
+  rect(ctx, '#4a3a44', x + 6, y + 5, 2, 7);
+  rect(ctx, '#2b2536', x - 1, y - 8, 18, 14);
+  rect(ctx, '#2b2536', x + 3, y - 13, 10, 21);
+  rect(ctx, '#2b2536', x - 4, y - 3, 24, 7);
+  rect(ctx, '#3a3048', x - 3, y - 4, 22, 7);
+  rect(ctx, '#3a3048', x + 1, y - 10, 15, 15);
+  rect(ctx, '#3a3048', x + 5, y - 12, 7, 15);
+  const leaves = lighter ? '#58406a' : '#4b3a5e';
   rect(ctx, leaves, x - 1, y - 6, 15, 6);
   rect(ctx, leaves, x + 3, y - 10, 9, 12);
-  rect(ctx, '#7ab367', x + 3, y - 8, 6, 2);
-  rect(ctx, '#7ab367', x + 1, y - 5, 3, 2);
-  rect(ctx, '#8dba6b', x + 10, y - 4, 2, 1);
-  rect(ctx, '#4b8753', x + 15, y - 1, 3, 2);
+  rect(ctx, '#6a4c7e', x + 3, y - 8, 6, 2);
+  rect(ctx, '#6a4c7e', x + 1, y - 5, 3, 2);
+  rect(ctx, '#7d5a92', x + 10, y - 4, 2, 1);
+  rect(ctx, '#3a2c4c', x + 15, y - 1, 3, 2);
 }
 
-function drawTower(ctx) {
+// Menara kaca orisinal bertingkat: lobi, dek pengamatan, poros, dan puncak kristal dengan cincin lampu.
+function drawTower(ctx, time = 0) {
   const x = 21 * TILE;
   const y = 8 * TILE;
   const put = (color, dx, dy, w, h) => rect(ctx, color, x + dx, y + dy, w, h);
-  put('#687f72', -6, 70, 108, 10);
-  put('#3d5256', 2, 15, 92, 62);
-  put('#839c9a', 5, 17, 86, 55);
-  put('#a9bab0', 11, 17, 56, 53);
-  put('#738d8b', 69, 17, 21, 54);
-  for (let row = 26; row < 69; row += 8) {
-    put('#92aaa3', 8, row, 79, 1);
-    for (let col = row % 16 ? 13 : 21; col < 90; col += 15) {
-      put('#92aaa3', col, row - 6, 1, 6);
+  const poly = (color, points) => {
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    points.forEach(([px, py], i) => ctx[i ? 'lineTo' : 'moveTo'](x + px, y + py));
+    ctx.closePath();
+    ctx.fill();
+  };
+  const pulse = Math.floor(time / 350) % 2;
+  const light = pulse ? '#ffd9a0' : '#ff9a3d';
+  const windows = (left, top, cols, rows, step) => {
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        if ((r * 7 + c * 13 + Math.floor(time / 900)) % 5 === 0) put('#ffb347', left + c * step, top + r * 6, 3, 2);
+      }
     }
-  }
-  for (const side of [0, 77]) {
-    put('#455c60', side, 12, 19, 63);
-    put('#8ea7a2', side + 2, 17, 15, 54);
-    put('#bac9ba', side + 2, 17, 4, 54);
-    put('#50676e', side + 6, 38, 7, 13);
-    put('#7faaa7', side + 7, 39, 2, 9);
-    put('#455c60', side - 2, 12, 23, 8);
-    put('#b3c2b6', side - 2, 11, 23, 3);
-  }
-  put('#3e5965', 16, 13, 64, 12);
-  put('#4d7480', 20, 9, 56, 10);
-  put('#5b8790', 25, 5, 46, 9);
-  put('#719c9c', 31, 1, 34, 7);
-  put('#8ab1aa', 38, 0, 20, 4);
-  put('#86a8a3', 20, 18, 56, 2);
-  put('#526b70', 16, 23, 64, 4);
-  put('#4e6364', 38, 44, 20, 31);
-  put('#4e6364', 42, 41, 12, 6);
-  put('#d0bc91', 40, 46, 16, 27);
-  put('#d0bc91', 43, 43, 10, 6);
-  put('#594e49', 43, 49, 10, 24);
-  put('#8b664e', 44, 50, 4, 22);
-  put('#d8be72', 49, 62, 2, 2);
-  put('#c0bda6', 35, 74, 26, 2);
-  put('#92a39a', 33, 77, 30, 2);
-  put('#486c72', 44, 29, 8, 9);
-  put('#82bab2', 46, 30, 4, 6);
+  };
+  // Alas dan lobi kaca.
+  put('#2a2540', -6, 70, 108, 10); put('#4c4666', -4, 70, 104, 2);
+  put('#1c1830', 6, 54, 84, 17); put('#3a3358', 8, 56, 80, 13); put('#6e61a0', 8, 56, 80, 1);
+  for (let c = 14; c < 86; c += 8) put('#55497a', c, 56, 1, 13);
+  // Dek pengamatan lebar dengan lampu berkedip.
+  put('#1c1830', 2, 50, 92, 5); put('#8a7fc0', 3, 50, 90, 1); put('#ffb347', 3, 54, 90, 1);
+  for (let c = 8; c < 90; c += 6) put(pulse ? '#ff9a3d' : '#ffd9a0', c, 52, 3, 2);
+  // Tingkat tengah dan poros utama.
+  put('#1c1830', 16, 30, 64, 20); put('#4c4666', 18, 30, 24, 20); put('#3a3358', 42, 30, 20, 20); put('#2a2540', 62, 30, 16, 20);
+  for (let r = 34; r < 50; r += 6) put('#6d6590', 18, r, 60, 1);
+  windows(20, 36, 7, 2, 8);
+  put('#1c1830', 30, 8, 36, 23); put('#4c4666', 32, 8, 12, 23); put('#3a3358', 44, 8, 10, 23); put('#2a2540', 54, 8, 10, 23);
+  for (let r = 12; r < 30; r += 6) put('#6d6590', 32, r, 32, 1);
+  windows(34, 14, 4, 2, 8);
+  put('#ff9a3d', 64, 8, 2, 23); put('#ff9a3d', 78, 30, 2, 20);
+  // Puncak kristal bersudut.
+  poly('#6e61a0', [[30, 8], [36, 2], [50, -4], [66, 4], [66, 8]]);
+  poly('#8a7fc0', [[30, 8], [36, 2], [50, -4], [46, 8]]);
+  poly('#463e68', [[50, -4], [66, 4], [66, 8], [46, 8]]);
+  put('#fff0e0', 49, -6, 2, 4); put(light, 48, -8, 4, 2);
+  // Cincin lampu berdenyut.
+  put(light, 24, 6, 48, 2); put(light, 24, 3, 3, 7); put(light, 69, 3, 3, 7);
+  // Pintu masuk dengan kanopi.
+  put('#2a2540', 30, 56, 36, 3); put('#ffb347', 30, 59, 36, 1);
+  put('#1c1830', 34, 60, 28, 16); put('#ffb347', 38, 62, 20, 14); put('#1c1830', 47, 62, 2, 14);
+  put('#fff0e0', 40, 64, 3, 6); put('#fff0e0', 53, 64, 3, 6);
+  put('#c0bda6', 35, 74, 26, 2); put('#92a39a', 33, 77, 30, 2);
 }
 
 function drawLantern(ctx, x, y) {
@@ -301,8 +309,8 @@ function drawLantern(ctx, x, y) {
   rect(ctx, '#738c84', x + 5, y + 10, 7, 3);
   rect(ctx, '#526b64', x + 7, y + 3, 3, 8);
   rect(ctx, '#4e6861', x + 5, y, 7, 6);
-  rect(ctx, '#e8c881', x + 6, y + 1, 5, 4);
-  rect(ctx, '#fff0ad', x + 7, y + 1, 2, 3);
+  rect(ctx, '#ff9a3d', x + 6, y + 1, 5, 4);
+  rect(ctx, '#ffd9a0', x + 7, y + 1, 2, 3);
   rect(ctx, '#48665c', x + 6, y - 2, 5, 2);
 }
 
@@ -318,7 +326,7 @@ function drawSignpost(ctx, x, y, image) {
 function drawActor(ctx, actor, image, time) {
   const x = actor.x * TILE;
   const y = actor.y * TILE;
-  const slime = actor.sprite === 'moss-monster';
+  const slime = actor.sprite !== 'aegis';
   const bob = slime && (Math.floor(time / 220) + actor.id) % 5 === 0 ? 1 : 0;
   rect(ctx, '#32584455', x + 3, y + 12, 10, 3);
   if (image?.complete && image.naturalWidth) {
@@ -346,7 +354,7 @@ export class Courtyard {
     this.player = { x: SPAWN[0], y: SPAWN[1], sprite: 'penjinak', actor: createPenjinak() };
     this.sprites = {};
     if (typeof Image !== 'undefined') {
-      for (const name of ['trainer', 'moss-monster', 'polban-sign']) {
+      for (const name of ['aegis', 'ferrum', 'tempest', 'brontos', 'polban-sign']) {
         const image = new Image();
         image.src = new URL(`./sprites/${name}.png`, import.meta.url).href;
         this.sprites[name] = image;
@@ -430,7 +438,7 @@ export class Courtyard {
       const y = prop.y * TILE;
       switch (prop.type) {
         case 'tree': drawTree(ctx, x, y, (prop.x + prop.y) % 3 === 0); break;
-        case 'tower': drawTower(ctx); break;
+        case 'tower': drawTower(ctx, time); break;
         case 'lantern': drawLantern(ctx, x, y); break;
         case 'signpost': drawSignpost(ctx, x, y, this.sprites['polban-sign']); break;
         case 'player': drawPenjinak(ctx, prop.actor, x + TILE / 2, y + TILE - 2, time); break;
